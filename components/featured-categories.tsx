@@ -1,95 +1,96 @@
-import Link from "next/link"
-import { Card, CardContent } from "@/components/ui/card"
-import { Shirt, Smartphone, Home, Book, Gamepad2, Camera } from "lucide-react"
+"use client";
 
-const categories = [
-  {
-    name: "Fashion",
-    icon: Shirt,
-    count: "12,450",
-    href: "/browse/fashion",
-    image: "/sustainable-fashion-clothes.jpg",
-  },
-  {
-    name: "Electronics",
-    icon: Smartphone,
-    count: "8,230",
-    href: "/browse/electronics",
-    image: "/refurbished-electronics-devices.jpg",
-  },
-  {
-    name: "Home & Garden",
-    icon: Home,
-    count: "15,670",
-    href: "/browse/home-garden",
-    image: "/home-decor-furniture-plants.jpg",
-  },
-  {
-    name: "Books",
-    icon: Book,
-    count: "9,840",
-    href: "/browse/books",
-    image: "/used-books-library-collection.jpg",
-  },
-  {
-    name: "Gaming",
-    icon: Gamepad2,
-    count: "4,560",
-    href: "/browse/gaming",
-    image: "/video-games-consoles-retro.jpg",
-  },
-  {
-    name: "Photography",
-    icon: Camera,
-    count: "2,890",
-    href: "/browse/photography",
-    image: "/vintage-cameras-photography-equipment.jpg",
-  },
-]
+import Link from "next/link";
+import { useState, useEffect } from "react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Shirt, Smartphone, Home, Book, Gamepad2, Camera } from "lucide-react";
+
+interface Category {
+  id: string;
+  name: string;
+  count?: number;
+}
+
+const categoryIcons: Record<string, any> = {
+  "Fashion": Shirt,
+  "Electronics": Smartphone,
+  "Home & Garden": Home,
+  "Books": Book,
+  "Gaming": Gamepad2,
+  "Photography": Camera,
+};
 
 export function FeaturedCategories() {
-  return (
-    <section className="py-16 bg-muted/30">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-12">
-          <h2 className="text-3xl font-bold text-foreground sm:text-4xl text-balance">Shop by Category</h2>
-          <p className="mt-4 text-lg text-muted-foreground text-pretty">
-            Discover amazing pre-loved items across all your favorite categories
-          </p>
-        </div>
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [loading, setLoading] = useState(true);
 
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {categories.map((category) => {
-            const Icon = category.icon
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        const response = await fetch("/api/categories");
+        if (response.ok) {
+          const data = await response.json();
+          setCategories(data);
+        }
+      } catch (error) {
+        console.error("Failed to fetch categories:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchCategories();
+  }, []);
+
+  if (loading) {
+    return (
+      <section className="py-12 bg-muted/50">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-8">
+            <h2 className="text-3xl font-bold">Featured Categories</h2>
+            <p className="text-muted-foreground mt-2">Discover sustainable finds in popular categories</p>
+          </div>
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+            {[...Array(6)].map((_, i) => (
+              <div key={i} className="animate-pulse">
+                <div className="h-32 bg-muted rounded-lg"></div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section className="py-12 bg-muted/50">
+      <div className="container mx-auto px-4">
+        <div className="text-center mb-8">
+          <h2 className="text-3xl font-bold">Featured Categories</h2>
+          <p className="text-muted-foreground mt-2">Discover sustainable finds in popular categories</p>
+        </div>
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+          {categories.slice(0, 6).map((category) => {
+            const Icon = categoryIcons[category.name] || Smartphone;
+            const href = `/browse?category=${category.id}`;
+            
             return (
-              <Link key={category.name} href={category.href}>
-                <Card className="group overflow-hidden transition-all hover:shadow-lg hover:-translate-y-1">
-                  <div className="aspect-[4/3] overflow-hidden">
-                    <img
-                      src={category.image || "/placeholder.svg"}
-                      alt={category.name}
-                      className="h-full w-full object-cover transition-transform group-hover:scale-105"
-                    />
-                  </div>
-                  <CardContent className="p-6">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center space-x-3">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
-                          <Icon className="h-5 w-5 text-primary" />
-                        </div>
-                        <div>
-                          <h3 className="font-semibold text-foreground">{category.name}</h3>
-                          <p className="text-sm text-muted-foreground">{category.count} items</p>
-                        </div>
-                      </div>
+              <Link key={category.name} href={href}>
+                <Card className="group hover:shadow-md transition-shadow cursor-pointer">
+                  <CardContent className="p-4 flex flex-col items-center text-center">
+                    <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-3 group-hover:bg-primary/20 transition-colors">
+                      <Icon className="w-6 h-6 text-primary" />
                     </div>
+                    <h3 className="font-semibold text-sm mb-1">{category.name}</h3>
+                    <p className="text-xs text-muted-foreground">
+                      {category.count || 0} items
+                    </p>
                   </CardContent>
                 </Card>
               </Link>
-            )
-          })}
-        </div>
+            );
+          })}</div>
       </div>
     </section>
-  )
+  );
 }

@@ -1,50 +1,47 @@
-"use client"
+"use client";
 
-import type React from "react"
+import type React from "react";
 
-import Link from "next/link"
-import { Card, CardContent } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Heart, MapPin, ShoppingCart } from "lucide-react"
-import { useCart } from "@/contexts/cart-context"
-import { useState } from "react"
+import Link from "next/link";
+import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Heart, MapPin, ShoppingCart } from "lucide-react";
+import { useCart } from "@/contexts/cart-context";
+import { useState } from "react";
 
 interface ProductCardProps {
   product: {
-    id: string
-    title: string
-    price: number
-    originalPrice?: number
-    condition: string
-    image: string
-    seller: string
-    location: string
-  }
+    id: string;
+    title: string;
+    price: number;
+    originalPrice?: number;
+    condition: string;
+    image: string;
+    seller: string;
+    location: string;
+  };
 }
 
 export function ProductCard({ product }: ProductCardProps) {
-  const savings = product.originalPrice ? product.originalPrice - product.price : 0
-  const { dispatch } = useCart()
-  const [isAddingToCart, setIsAddingToCart] = useState(false)
+  const savings = product.originalPrice
+    ? product.originalPrice - product.price
+    : 0;
+  const { addToCart } = useCart();
+  const [isAddingToCart, setIsAddingToCart] = useState(false);
 
-  const handleAddToCart = (e: React.MouseEvent) => {
-    e.preventDefault()
-    e.stopPropagation()
-    setIsAddingToCart(true)
-    dispatch({
-      type: "ADD_ITEM",
-      payload: {
-        id: product.id,
-        title: product.title,
-        price: product.price,
-        image: product.image,
-        seller: product.seller,
-        condition: product.condition,
-      },
-    })
-    setTimeout(() => setIsAddingToCart(false), 500)
-  }
+  const handleAddToCart = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsAddingToCart(true);
+    try {
+      await addToCart(product.id);
+    } catch (error) {
+      console.error("Failed to add to cart:", error);
+    } finally {
+      setTimeout(() => setIsAddingToCart(false), 500);
+    }
+  };
 
   return (
     <Card className="group overflow-hidden transition-all hover:shadow-lg hover:-translate-y-1">
@@ -63,9 +60,7 @@ export function ProductCard({ product }: ProductCardProps) {
         >
           <Heart className="h-4 w-4" />
         </Button>
-        {product.originalPrice && (
-          <Badge className="absolute top-2 left-2 bg-destructive">Save ${savings.toFixed(0)}</Badge>
-        )}
+
       </div>
 
       <CardContent className="p-4">
@@ -82,9 +77,13 @@ export function ProductCard({ product }: ProductCardProps) {
         </div>
 
         <div className="flex items-baseline space-x-2 mb-2">
-          <span className="text-lg font-bold text-foreground">${product.price}</span>
+          <span className="text-lg font-bold text-foreground">
+            ${product.price}
+          </span>
           {product.originalPrice && (
-            <span className="text-sm text-muted-foreground line-through">${product.originalPrice}</span>
+            <span className="text-sm text-muted-foreground line-through">
+              ${product.originalPrice}
+            </span>
           )}
         </div>
 
@@ -107,5 +106,5 @@ export function ProductCard({ product }: ProductCardProps) {
         </Button>
       </CardContent>
     </Card>
-  )
+  );
 }

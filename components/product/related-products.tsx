@@ -1,56 +1,74 @@
-import { ProductCard } from "@/components/product/product-card"
+"use client";
 
-// Mock related products data
-const mockRelatedProducts = [
-  {
-    id: "2",
-    title: "Denim Jacket - Vintage Style",
-    price: 45.99,
-    originalPrice: 80.0,
-    condition: "Good",
-    image: "/denim-jacket-vintage.jpg",
-    seller: "Mike R.",
-    location: "Oakland, CA",
-  },
-  {
-    id: "3",
-    title: "Wool Coat - Classic Black",
-    price: 120.0,
-    originalPrice: 200.0,
-    condition: "Like New",
-    image: "/wool-coat-black.jpg",
-    seller: "Emma L.",
-    location: "Berkeley, CA",
-  },
-  {
-    id: "4",
-    title: "Bomber Jacket - Green",
-    price: 65.0,
-    condition: "Excellent",
-    image: "/bomber-jacket-green.jpg",
-    seller: "Alex K.",
-    location: "San Jose, CA",
-  },
-  {
-    id: "5",
-    title: "Blazer - Navy Blue",
-    price: 55.0,
-    originalPrice: 95.0,
-    condition: "Good",
-    image: "/blazer-navy-blue.jpg",
-    seller: "Lisa M.",
-    location: "Palo Alto, CA",
-  },
-]
+import { useState, useEffect } from "react";
+import { ProductCard } from "@/components/product/product-card";
 
-interface RelatedProductsProps {
-  currentProductId: string
-  category: string
+interface Product {
+  id: string;
+  title: string;
+  price: number;
+  originalPrice?: number;
+  condition: string;
+  image: string;
+  seller: string;
+  location: string;
+  views: number;
+  favorites: number;
+  status: string;
 }
 
-export function RelatedProducts({ currentProductId, category }: RelatedProductsProps) {
-  // Filter out current product and limit to 4 items
-  const relatedProducts = mockRelatedProducts.filter((product) => product.id !== currentProductId).slice(0, 4)
+interface RelatedProductsProps {
+  currentProductId: string;
+  category: string;
+}
+
+export function RelatedProducts({
+  currentProductId,
+  category,
+}: RelatedProductsProps) {
+  const [relatedProducts, setRelatedProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchRelatedProducts = async () => {
+      try {
+        const response = await fetch("/api/products");
+        const data = await response.json();
+        if (data.products) {
+          // Filter out current product and limit to 4 items
+          // In a real app, you'd filter by category and use more sophisticated matching
+          const filtered = data.products
+            .filter((product: Product) => product.id !== currentProductId)
+            .slice(0, 4);
+          setRelatedProducts(filtered);
+        }
+      } catch (error) {
+        console.error("Failed to fetch related products:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchRelatedProducts();
+  }, [currentProductId, category]);
+
+  if (loading) {
+    return (
+      <section>
+        <h2 className="text-2xl font-bold text-foreground mb-6">
+          Similar Items
+        </h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="animate-pulse">
+              <div className="bg-gray-200 aspect-square rounded-lg mb-4"></div>
+              <div className="h-4 bg-gray-200 rounded mb-2"></div>
+              <div className="h-4 bg-gray-200 rounded w-2/3"></div>
+            </div>
+          ))}
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section>
@@ -61,5 +79,5 @@ export function RelatedProducts({ currentProductId, category }: RelatedProductsP
         ))}
       </div>
     </section>
-  )
+  );
 }

@@ -1,238 +1,255 @@
-"use client"
+"use client";
 
-import { Header } from "@/components/header"
-import { DashboardNav } from "@/components/dashboard/dashboard-nav"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Separator } from "@/components/ui/separator"
-import { Package, Truck, CheckCircle, Clock, MessageCircle, Star } from "lucide-react"
-import Image from "next/image"
+import { useState, useEffect } from "react";
+import { Header } from "@/components/header";
+import { Footer } from "@/components/footer";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
+import { CalendarDays, Package, MapPin, CreditCard } from "lucide-react";
+
+interface OrderItem {
+  id: string;
+  quantity: number;
+  price: number;
+  product: {
+    id: string;
+    title: string;
+    description: string;
+    price: number;
+    image: string;
+    category: {
+      name: string;
+    };
+    condition: {
+      name: string;
+    };
+    location: {
+      name: string;
+    };
+    seller: {
+      firstName: string;
+      lastName: string;
+      username: string;
+    };
+  };
+}
+
+interface Order {
+  id: string;
+  totalAmount: number;
+  status: string;
+  createdAt: string;
+  orderItems: OrderItem[];
+}
 
 export default function OrdersPage() {
-  const orders = [
-    {
-      id: "ECO-ABC123",
-      date: "2024-01-15",
-      status: "delivered",
-      total: 89.99,
-      items: [
-        {
-          id: "1",
-          title: "Vintage Leather Jacket",
-          price: 45.0,
-          image: "/placeholder.svg?height=80&width=80",
-          seller: "Mike Chen",
-          quantity: 1,
-        },
-        {
-          id: "2",
-          title: "Retro Sunglasses",
-          price: 25.0,
-          image: "/placeholder.svg?height=80&width=80",
-          seller: "Sarah Wilson",
-          quantity: 1,
-        },
-      ],
-      tracking: "1Z999AA1234567890",
-      deliveryDate: "2024-01-18",
-    },
-    {
-      id: "ECO-DEF456",
-      date: "2024-01-20",
-      status: "shipped",
-      total: 156.5,
-      items: [
-        {
-          id: "3",
-          title: "Designer Handbag",
-          price: 125.0,
-          image: "/placeholder.svg?height=80&width=80",
-          seller: "Emma Davis",
-          quantity: 1,
-        },
-      ],
-      tracking: "1Z999AA1234567891",
-      estimatedDelivery: "2024-01-25",
-    },
-    {
-      id: "ECO-GHI789",
-      date: "2024-01-22",
-      status: "processing",
-      total: 67.25,
-      items: [
-        {
-          id: "4",
-          title: "Vintage Camera",
-          price: 55.0,
-          image: "/placeholder.svg?height=80&width=80",
-          seller: "Alex Johnson",
-          quantity: 1,
-        },
-      ],
-    },
-  ]
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  const getStatusIcon = (status: string) => {
-    switch (status) {
-      case "delivered":
-        return <CheckCircle className="h-4 w-4 text-green-600" />
-      case "shipped":
-        return <Truck className="h-4 w-4 text-blue-600" />
-      case "processing":
-        return <Clock className="h-4 w-4 text-yellow-600" />
-      default:
-        return <Package className="h-4 w-4 text-gray-600" />
+  useEffect(() => {
+    fetchOrders();
+  }, []);
+
+  const fetchOrders = async () => {
+    try {
+      const response = await fetch("/api/orders");
+      if (!response.ok) {
+        throw new Error("Failed to fetch orders");
+      }
+      const data = await response.json();
+      setOrders(data.orders || []);
+    } catch (err: any) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
     }
+  };
+
+  const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  };
+
+  const formatPrice = (price: number) => {
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: "USD",
+    }).format(price);
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Header />
+        <main className="container mx-auto px-4 py-8">
+          <div className="flex items-center justify-center min-h-[400px]">
+            <div className="text-center">
+              <Package className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+              <p className="text-muted-foreground">Loading your orders...</p>
+            </div>
+          </div>
+        </main>
+        <Footer />
+      </div>
+    );
   }
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case "delivered":
-        return "bg-green-100 text-green-800"
-      case "shipped":
-        return "bg-blue-100 text-blue-800"
-      case "processing":
-        return "bg-yellow-100 text-yellow-800"
-      default:
-        return "bg-gray-100 text-gray-800"
-    }
+  if (error) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Header />
+        <main className="container mx-auto px-4 py-8">
+          <div className="flex items-center justify-center min-h-[400px]">
+            <div className="text-center">
+              <Package className="h-12 w-12 text-destructive mx-auto mb-4" />
+              <p className="text-destructive mb-2">Failed to load orders</p>
+              <p className="text-muted-foreground">{error}</p>
+            </div>
+          </div>
+        </main>
+        <Footer />
+      </div>
+    );
   }
 
   return (
     <div className="min-h-screen bg-background">
       <Header />
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-          <div className="lg:col-span-1">
-            <DashboardNav />
-          </div>
+      <main className="container mx-auto px-4 py-8">
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold mb-2">Your Orders</h1>
+          <p className="text-muted-foreground">
+            View your purchase history and track your orders
+          </p>
+        </div>
 
-          <div className="lg:col-span-3 space-y-8">
-            <div>
-              <h1 className="text-3xl font-bold text-foreground mb-2">My Orders</h1>
-              <p className="text-muted-foreground">Track your purchases and order history</p>
+        {orders.length === 0 ? (
+          <div className="flex items-center justify-center min-h-[400px]">
+            <div className="text-center">
+              <Package className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+              <h3 className="text-lg font-semibold mb-2">No orders yet</h3>
+              <p className="text-muted-foreground mb-4">
+                Start shopping to see your orders here
+              </p>
+              <a
+                href="/browse"
+                className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+              >
+                Browse Products
+              </a>
             </div>
-
-            <div className="space-y-6">
-              {orders.map((order) => (
-                <Card key={order.id}>
-                  <CardHeader>
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <CardTitle className="text-lg">Order #{order.id}</CardTitle>
-                        <p className="text-sm text-muted-foreground">
-                          Placed on {new Date(order.date).toLocaleDateString()}
-                        </p>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <Badge className={getStatusColor(order.status)}>
-                          <div className="flex items-center gap-1">
-                            {getStatusIcon(order.status)}
-                            <span className="capitalize">{order.status}</span>
-                          </div>
-                        </Badge>
-                        <div className="text-right">
-                          <div className="font-semibold">${order.total.toFixed(2)}</div>
-                          <div className="text-sm text-muted-foreground">
-                            {order.items.length} item{order.items.length > 1 ? "s" : ""}
-                          </div>
+          </div>
+        ) : (
+          <div className="space-y-6">
+            {orders.map((order) => (
+              <Card key={order.id} className="overflow-hidden">
+                <CardHeader className="border-b bg-muted/50">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <CardTitle className="text-lg">
+                        Order #{order.id.slice(-8).toUpperCase()}
+                      </CardTitle>
+                      <div className="flex items-center gap-4 text-sm text-muted-foreground mt-1">
+                        <div className="flex items-center gap-1">
+                          <CalendarDays className="h-4 w-4" />
+                          {formatDate(order.createdAt)}
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <CreditCard className="h-4 w-4" />
+                          {formatPrice(order.totalAmount)}
                         </div>
                       </div>
                     </div>
-                  </CardHeader>
+                    <Badge
+                      variant={
+                        order.status === "completed" ? "default" : "secondary"
+                      }
+                    >
+                      {order.status}
+                    </Badge>
+                  </div>
+                </CardHeader>
+                <CardContent className="p-6">
+                  <div className="space-y-4">
+                    {order.orderItems.map((item, index) => {
+                      // Safety check for product data
+                      if (!item.product) {
+                        return null;
+                      }
 
-                  <CardContent className="space-y-4">
-                    {/* Order Items */}
-                    <div className="space-y-3">
-                      {order.items.map((item, index) => (
+                      return (
                         <div key={item.id}>
                           <div className="flex gap-4">
-                            <div className="relative w-16 h-16 rounded-lg overflow-hidden bg-gray-100">
-                              <Image
-                                src={item.image || "/placeholder.svg"}
-                                alt={item.title}
-                                fill
-                                className="object-cover"
-                              />
+                            <div className="h-16 w-16 bg-muted rounded-md flex items-center justify-center">
+                              <Package className="h-6 w-6 text-muted-foreground" />
                             </div>
                             <div className="flex-1">
-                              <h4 className="font-medium">{item.title}</h4>
-                              <p className="text-sm text-muted-foreground">by {item.seller}</p>
-                              <div className="flex items-center justify-between mt-1">
-                                <span className="text-sm text-muted-foreground">Qty: {item.quantity}</span>
-                                <span className="font-medium">${item.price.toFixed(2)}</span>
+                              <h4 className="font-medium mb-1">
+                                {item.product?.title || "Untitled Product"}
+                              </h4>
+                              <p className="text-sm text-muted-foreground mb-2">
+                                {item.product?.description &&
+                                item.product.description.length > 100
+                                  ? `${item.product.description.substring(
+                                      0,
+                                      100
+                                    )}...`
+                                  : item.product?.description ||
+                                    "No description available"}
+                              </p>
+                              <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                                <span>Qty: {item.quantity}</span>
+                                <span>•</span>
+                                <span>
+                                  {item.product?.category?.name ||
+                                    "No category"}
+                                </span>
+                                <span>•</span>
+                                <span>
+                                  {item.product?.condition?.name ||
+                                    "No condition"}
+                                </span>
+                                <span>•</span>
+                                <div className="flex items-center gap-1">
+                                  <MapPin className="h-3 w-3" />
+                                  {item.product?.location?.name ||
+                                    "No location"}
+                                </div>
+                              </div>
+                              <div className="flex items-center justify-between mt-2">
+                                <span className="text-sm text-muted-foreground">
+                                  Sold by{" "}
+                                  {item.product?.seller?.firstName || "Unknown"}{" "}
+                                  {item.product?.seller?.lastName || ""} (@
+                                  {item.product?.seller?.username || "unknown"})
+                                </span>
+                                <span className="font-medium">
+                                  {formatPrice(item.price)}
+                                </span>
                               </div>
                             </div>
                           </div>
-                          {index < order.items.length - 1 && <Separator className="mt-3" />}
+                          {index < order.orderItems.length - 1 && (
+                            <Separator className="mt-4" />
+                          )}
                         </div>
-                      ))}
-                    </div>
-
-                    {/* Order Status Details */}
-                    {order.status === "delivered" && (
-                      <div className="bg-green-50 border border-green-200 rounded-lg p-4">
-                        <div className="flex items-center justify-between">
-                          <div>
-                            <p className="font-medium text-green-800">
-                              Delivered on {new Date(order.deliveryDate!).toLocaleDateString()}
-                            </p>
-                            <p className="text-sm text-green-700">Tracking: {order.tracking}</p>
-                          </div>
-                          <Button size="sm" variant="outline">
-                            <Star className="h-4 w-4 mr-2" />
-                            Leave Review
-                          </Button>
-                        </div>
-                      </div>
-                    )}
-
-                    {order.status === "shipped" && (
-                      <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                        <div className="flex items-center justify-between">
-                          <div>
-                            <p className="font-medium text-blue-800">
-                              Estimated delivery: {new Date(order.estimatedDelivery!).toLocaleDateString()}
-                            </p>
-                            <p className="text-sm text-blue-700">Tracking: {order.tracking}</p>
-                          </div>
-                          <Button size="sm" variant="outline">
-                            Track Package
-                          </Button>
-                        </div>
-                      </div>
-                    )}
-
-                    {order.status === "processing" && (
-                      <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
-                        <p className="font-medium text-yellow-800">Order is being prepared for shipment</p>
-                        <p className="text-sm text-yellow-700">You'll receive tracking information once shipped</p>
-                      </div>
-                    )}
-
-                    {/* Action Buttons */}
-                    <div className="flex gap-3 pt-2">
-                      <Button variant="outline" size="sm">
-                        <MessageCircle className="h-4 w-4 mr-2" />
-                        Contact Seller
-                      </Button>
-                      {order.status === "delivered" && (
-                        <Button variant="outline" size="sm">
-                          Buy Again
-                        </Button>
-                      )}
-                      <Button variant="outline" size="sm">
-                        View Details
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
+                      );
+                    })}
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
           </div>
-        </div>
-      </div>
+        )}
+      </main>
+      <Footer />
     </div>
-  )
+  );
 }
