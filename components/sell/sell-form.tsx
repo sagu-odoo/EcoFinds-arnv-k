@@ -59,18 +59,22 @@ export function SellForm() {
             fetch("/api/locations"),
           ]);
 
-        const categoriesData = await categoriesResponse.json();
-        const conditionsData = await conditionsResponse.json();
-        const locationsData = await locationsResponse.json();
-
-        if (categoriesData.categories) {
-          setCategories(categoriesData.categories);
+        if (categoriesResponse.ok) {
+          const categoriesData = await categoriesResponse.json();
+          console.log("Categories loaded:", categoriesData);
+          setCategories(categoriesData); // Direct array response
+        } else {
+          console.error("Failed to fetch categories:", categoriesResponse.status);
         }
-        if (conditionsData.conditions) {
-          setConditions(conditionsData.conditions);
+        
+        if (conditionsResponse.ok) {
+          const conditionsData = await conditionsResponse.json();
+          setConditions(conditionsData.conditions || conditionsData);
         }
-        if (locationsData.locations) {
-          setLocations(locationsData.locations);
+        
+        if (locationsResponse.ok) {
+          const locationsData = await locationsResponse.json();
+          setLocations(locationsData.locations || locationsData);
         }
       } catch (error) {
         console.error("Failed to fetch data:", error);
@@ -203,11 +207,15 @@ export function SellForm() {
             <SelectValue placeholder="Select a category" />
           </SelectTrigger>
           <SelectContent>
-            {categories.map((cat) => (
-              <SelectItem key={cat.id} value={cat.name}>
-                {cat.name}
-              </SelectItem>
-            ))}
+            {categories.length > 0 ? (
+              categories.map((cat) => (
+                <SelectItem key={cat.id} value={cat.name}>
+                  {cat.name}
+                </SelectItem>
+              ))
+            ) : (
+              <SelectItem disabled value="loading">Loading categories...</SelectItem>
+            )}
           </SelectContent>
         </Select>
       </div>
@@ -220,11 +228,15 @@ export function SellForm() {
             <SelectValue placeholder="Select condition" />
           </SelectTrigger>
           <SelectContent>
-            {conditions.map((cond) => (
-              <SelectItem key={cond.value} value={cond.value}>
-                {cond.label}
-              </SelectItem>
-            ))}
+            {conditions.length > 0 ? (
+              conditions.map((cond) => (
+                <SelectItem key={cond.value} value={cond.value}>
+                  {cond.label}
+                </SelectItem>
+              ))
+            ) : (
+              <SelectItem disabled value="loading">Loading conditions...</SelectItem>
+            )}
           </SelectContent>
         </Select>
       </div>
@@ -291,11 +303,15 @@ export function SellForm() {
             <SelectValue placeholder="Select a location" />
           </SelectTrigger>
           <SelectContent>
-            {locations.map((loc) => (
-              <SelectItem key={loc.value} value={loc.value}>
-                {loc.label}
-              </SelectItem>
-            ))}
+            {locations.length > 0 ? (
+              locations.map((loc) => (
+                <SelectItem key={loc.value} value={loc.value}>
+                  {loc.label}
+                </SelectItem>
+              ))
+            ) : (
+              <SelectItem disabled value="loading">Loading locations...</SelectItem>
+            )}
           </SelectContent>
         </Select>
       </div>
