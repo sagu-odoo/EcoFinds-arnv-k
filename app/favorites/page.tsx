@@ -1,6 +1,8 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
+import { useRouter } from "next/navigation"
+import { authClient } from "@/lib/auth-client"
 import { Header } from "@/components/header"
 import { DashboardNav } from "@/components/dashboard/dashboard-nav"
 import { ProductCard } from "@/components/product/product-card"
@@ -10,7 +12,40 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Heart, Search, Filter } from "lucide-react"
 
 export default function FavoritesPage() {
+  const router = useRouter();
+  const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("")
+
+  useEffect(() => {
+    const checkAuth = async () => {
+      try {
+        const session = await authClient.getSession();
+        if (!session.data?.session) {
+          router.push("/login");
+          return;
+        }
+        setIsLoading(false);
+      } catch (error) {
+        console.error("Auth check failed:", error);
+        router.push("/login");
+      }
+    };
+
+    checkAuth();
+  }, [router]);
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Header />
+        <main className="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <div className="flex items-center justify-center">
+            <p className="text-muted-foreground">Loading...</p>
+          </div>
+        </main>
+      </div>
+    );
+  }
 
   const favoriteItems = [
     {

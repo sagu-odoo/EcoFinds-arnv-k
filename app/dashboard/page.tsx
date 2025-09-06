@@ -1,3 +1,5 @@
+"use client";
+
 import { DashboardNav } from "@/components/dashboard/dashboard-nav"
 import { MyListings } from "@/components/dashboard/my-listings"
 import { DashboardStats } from "@/components/dashboard/dashboard-stats"

@@ -21,7 +21,7 @@ export function Header() {
     const getSession = async () => {
       try {
         const session = await authClient.getSession();
-        setUser(session?.user || null);
+        setUser(session?.data?.user || null);
       } catch (error) {
         console.error("Failed to get session:", error);
         setUser(null);
@@ -32,8 +32,8 @@ export function Header() {
 
     getSession();
     
-    // Poll for session changes every 30 seconds
-    const interval = setInterval(getSession, 30000);
+    // Check session every 10 seconds
+    const interval = setInterval(getSession, 10000);
     
     return () => clearInterval(interval);
   }, []);
@@ -104,46 +104,51 @@ export function Header() {
                 <div className="w-8 h-8 rounded-full bg-muted animate-pulse"></div>
               </div>
             ) : user ? (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" className="relative h-8 w-8 rounded-full">
-                    <Avatar className="h-8 w-8">
-                      <AvatarImage src={user.avatar || user.image} alt={user.name || "User"} />
-                      <AvatarFallback>{getUserInitials(user)}</AvatarFallback>
-                    </Avatar>
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent className="w-56" align="end" forceMount>
-                  <DropdownMenuLabel className="font-normal">
-                    <div className="flex flex-col space-y-1">
-                      <p className="text-sm font-medium leading-none">
-                        {user.name || `${user.firstName || ''} ${user.lastName || ''}`.trim() || 'User'}
-                      </p>
-                      <p className="text-xs leading-none text-muted-foreground">
-                        {user.email}
-                      </p>
-                    </div>
-                  </DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem asChild>
-                    <Link href="/profile" className="flex items-center">
-                      <User className="mr-2 h-4 w-4" />
-                      <span>Profile</span>
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem asChild>
-                    <Link href="/dashboard" className="flex items-center">
-                      <Settings className="mr-2 h-4 w-4" />
-                      <span>Dashboard</span>
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={handleLogout}>
-                    <LogOut className="mr-2 h-4 w-4" />
-                    <span>Log out</span>
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+              <div className="flex items-center space-x-3">
+                <span className="text-sm font-medium text-foreground hidden sm:inline">
+                  Hi, {user.name || user.firstName || user.username || 'User'}
+                </span>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" className="relative h-8 w-8 rounded-full">
+                      <Avatar className="h-8 w-8">
+                        <AvatarImage src={user.avatar || user.image} alt={user.name || "User"} />
+                        <AvatarFallback>{getUserInitials(user)}</AvatarFallback>
+                      </Avatar>
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent className="w-56" align="end" forceMount>
+                    <DropdownMenuLabel className="font-normal">
+                      <div className="flex flex-col space-y-1">
+                        <p className="text-sm font-medium leading-none">
+                          {user.name || `${user.firstName || ''} ${user.lastName || ''}`.trim() || 'User'}
+                        </p>
+                        <p className="text-xs leading-none text-muted-foreground">
+                          {user.email}
+                        </p>
+                      </div>
+                    </DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem asChild>
+                      <Link href="/profile" className="flex items-center">
+                        <User className="mr-2 h-4 w-4" />
+                        <span>Profile</span>
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                      <Link href="/dashboard" className="flex items-center">
+                        <Settings className="mr-2 h-4 w-4" />
+                        <span>Dashboard</span>
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={handleLogout}>
+                      <LogOut className="mr-2 h-4 w-4" />
+                      <span>Log out</span>
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
             ) : (
               <>
                 <Link
@@ -202,6 +207,14 @@ export function Header() {
                 
                 {user ? (
                   <>
+                    <div className="py-3 px-3 bg-muted/50 rounded-lg mb-2">
+                      <p className="text-sm font-medium text-foreground">
+                        Hi, {user.name || user.firstName || user.username || 'User'}!
+                      </p>
+                      <p className="text-xs text-muted-foreground mt-1">
+                        {user.email}
+                      </p>
+                    </div>
                     <Link
                       href="/profile"
                       className="text-sm font-medium text-foreground hover:text-primary transition-colors py-2 flex items-center"
